@@ -1,0 +1,19 @@
+HOW TO ADD AN UPLOAD ON GITHUB (only you can do this, because only you can edit your repository)
+
+1. Open your repository on github.com and go into this "uploads" folder.
+2. Click "Add file" > "Upload files", drop in your photo/video/PDF, and click "Commit changes".
+3. Go back and open uploads.json, click the pencil (Edit) icon, and add an entry like this:
+
+[
+  {
+    "file": "uploads/robot-test.jpg",
+    "kind": "image/jpeg",
+    "title": "Robot first test run",
+    "note": "The robot found the red square on its first try.",
+    "date": "2026-11-30"
+  }
+]
+
+   - "kind" is image/jpeg, image/png, video/mp4 or application/pdf.
+   - Put a comma between entries. Newest entry goes first.
+4. Click "Commit changes". Your site updates in about a minute.

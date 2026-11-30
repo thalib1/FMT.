@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<!--FMT:START--><title>FMT — Future Maker Thalib</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a maker's workbench — PCB-like grid ground, components laid out as labelled parts */
+:root{
+  --bg:#EDF1F5; --surface:#FFFFFF; --ink:#0E1A2B; --muted:#526072;
+  --line:#CBD5E0; --accent:#C2622A; --accent-ink:#FFFFFF; --trace:#1F6F5C;
+  --grid:rgba(14,26,43,.06);
+  --display:"Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1420; --surface:#132033; --ink:#E6EDF5; --muted:#93A3B8;
+  --line:#25364D; --accent:#E8834A; --accent-ink:#1A0E06; --trace:#4FC2A2;
+  --grid:rgba(230,237,245,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1420; --surface:#132033; --ink:#E6EDF5; --muted:#93A3B8;
+  --line:#25364D; --accent:#E8834A; --accent-ink:#1A0E06; --trace:#4FC2A2;
+  --grid:rgba(230,237,245,.05); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+.label{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--trace)}
+
+/* Nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.04em}
+.chip{display:inline-grid;place-items:center;width:38px;height:30px;background:var(--ink);color:var(--bg);border-radius:4px;font-size:.8rem;position:relative}
+.chip::before,.chip::after{content:"";position:absolute;left:5px;right:5px;height:3px;background:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 6px)}
+.chip::before{top:-4px}.chip::after{bottom:-4px}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav ul a{text-decoration:none;font-size:.95rem;color:var(--muted)}
+.nav ul a:hover{color:var(--ink)}
+
+/* Hero */
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:72px 64px}
+.hero h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:700;margin:14px 0 18px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:52ch;margin:0 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);font-size:.98rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:hover{transform:translateY(-1px)}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.board svg{display:block;width:100%;height:auto}
+.board .caption{font-family:var(--mono);font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between;margin-top:10px}
+.led{animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* Sections */
+section{padding-block:72px}
+.head{display:flex;flex-direction:column;gap:10px;margin-bottom:36px;max-width:60ch}
+.head h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.head p{color:var(--muted);margin:0}
+
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.svc{border-top:3px solid var(--ink);padding-top:16px;min-width:0}
+.svc .label{color:var(--accent)}
+.svc h3{font-size:1.25rem;margin:8px 0}
+.svc p{margin:0;color:var(--muted);font-size:.95rem}
+
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.proj{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.proj .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.board-tag{border-color:var(--trace);color:var(--trace)}
+.proj h3{font-size:1.2rem}
+.proj p{margin:0;color:var(--muted);font-size:.94rem;flex:1}
+.parts{font-family:var(--mono);font-size:.75rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.about p{color:var(--muted);max-width:60ch}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.stack span{font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);padding:6px 10px;border-radius:6px}
+
+.contact{background:var(--ink);color:var(--bg)}
+.contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.contact .label{color:var(--accent)}
+.contact h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:10px 0 14px}
+.contact p{opacity:.8;max-width:50ch}
+form{display:grid;gap:12px}
+label{font-size:.85rem;font-weight:600}
+input,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);background:color-mix(in srgb,var(--bg) 8%,transparent);color:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+.contact .btn{border-color:var(--accent);justify-self:start;cursor:pointer}
+#formMsg{font-family:var(--mono);font-size:.85rem;color:var(--accent)}
+
+/* Uploads */
+.owner{background:var(--surface);border:2px dashed var(--accent);border-radius:10px;padding:20px;margin-bottom:28px;display:grid;gap:14px}
+.owner h3{font-size:1.15rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.owner .pill{font-family:var(--mono);font-size:.7rem;background:var(--accent);color:var(--accent-ink);padding:3px 8px;border-radius:999px;letter-spacing:.06em}
+.owner .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.owner label{display:block;margin-bottom:4px;color:var(--ink)}
+.owner input,.owner textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.owner textarea{min-height:70px}
+.owner .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.owner .btn{cursor:pointer}
+.owner .btn[disabled]{opacity:.5;cursor:wait}
+#upMsg{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.uploads{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.up{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.up .media{aspect-ratio:4/3;background:var(--bg);display:grid;place-items:center;max-width:100%}
+.up .media img,.up .media video{width:100%;height:100%;object-fit:cover;display:block}
+.up .media .file{font-family:var(--mono);font-size:.9rem;color:var(--trace);text-align:center;padding:16px}
+.up .media .file b{display:block;font-size:2rem;font-family:var(--display);color:var(--ink)}
+.up .body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.up h3{font-size:1.1rem;overflow-wrap:anywhere}
+.up p{margin:0;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.up .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-family:var(--mono);font-size:.75rem;color:var(--muted);flex-wrap:wrap}
+.up .meta a{color:var(--trace)}
+.del{font:inherit;font-size:.75rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 8px;cursor:pointer}
+.del.sure{border-color:var(--accent);color:var(--accent)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:32px;text-align:center;color:var(--muted)}
+
+/* Upgrades */
+.nav-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.theme-btn{font:inherit;font-family:var(--mono);font-size:.75rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:32px;padding-top:20px;border-top:1px dashed var(--line)}
+.stat b{display:block;font-family:var(--display);font-size:2rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.serial{margin-top:12px;background:var(--ink);color:var(--trace);font-family:var(--mono);font-size:.78rem;border-radius:6px;padding:10px 12px;min-height:3.6em;overflow:hidden}
+.serial .line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serial .line::before{content:"> ";color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filter{font:inherit;font-family:var(--mono);font-size:.8rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.proj{transition:transform .15s ease,border-color .15s ease}
+.proj:hover{transform:translateY(-3px);border-color:var(--trace)}
+.faq{display:grid;gap:10px;max-width:780px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+.faq summary{cursor:pointer;font-weight:600;font-family:var(--display);font-size:1.08rem}
+.faq details p{color:var(--muted);margin:10px 0 0}
+.mailbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;background:color-mix(in srgb,var(--bg) 8%,transparent);border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:8px;padding:12px 14px}
+.mailbox .addr{font-family:var(--mono);font-size:1rem;user-select:all;overflow-wrap:anywhere;min-width:0}
+.copy{font:inherit;font-size:.8rem;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.totop{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:1.2rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.lightbox{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.88);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:85vh;border-radius:8px}
+.lightbox p{color:#fff;font-family:var(--mono);font-size:.85rem;text-align:center;margin:12px 0 0}
+.up .media img{cursor:zoom-in}
+.owner.drag{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+
+/* Project detail */
+.proj{cursor:pointer}
+.proj .more{font-family:var(--mono);font-size:.75rem;color:var(--accent);font-weight:600}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(5,10,18,.6);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--surface);color:var(--ink);border-radius:12px;max-width:640px;width:100%;max-height:100%;overflow:auto;padding:26px;position:relative;border:1px solid var(--line)}
+.sheet h2{font-size:clamp(1.5rem,4vw,2rem);margin:8px 0 2px;padding-right:40px}
+.sheet .by{font-family:var(--mono);font-size:.78rem;color:var(--accent);margin-bottom:14px}
+.sheet p{color:var(--muted)}
+.sheet h4{font-family:var(--display);font-size:1.05rem;margin:18px 0 8px}
+.sheet ul,.sheet ol{margin:0;padding-left:20px;color:var(--muted)}
+.sheet li{margin-bottom:4px}
+.sheet .close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.sheet .ask{margin-top:20px;cursor:pointer;border:0}
+
+/* AI chatbot */
+.chat-launch{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.chat-launch .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 1.6s infinite}
+.chat{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:26;width:min(380px,calc(100vw - 36px));height:min(540px,calc(100vh - 140px));background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.chat-head{background:var(--ink);color:var(--bg);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chat-head b{font-family:var(--display);font-size:1.05rem}
+.chat-head small{display:block;font-family:var(--mono);font-size:.7rem;opacity:.7}
+.chat-head button{background:none;border:0;color:var(--bg);font-size:1.2rem;cursor:pointer}
+.chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 12px;border-radius:12px;font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{background:var(--bg);color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--accent);color:var(--accent-ink);align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.chips button{font:inherit;font-size:.75rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chat-form button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:0 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+
+footer{padding-block:36px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .addr{font-family:var(--mono);user-select:all}
+
+@media (max-width:900px){
+  .hero .wrap,.about .wrap,.contact .wrap{grid-template-columns:1fr}
+  .services{grid-template-columns:repeat(2,1fr)}
+  .projects,.uploads{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .services,.projects,.uploads,.owner .row{grid-template-columns:1fr}
+  .nav ul{gap:14px}
+  .hero .wrap{padding-block:48px}
+  section{padding-block:56px}
+}
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="chip">FMT</span>Future Maker Thalib</a>
+    <div class="nav-right">
+      <nav aria-label="Main"><ul>
+        <li><a href="#services">What we build</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#uploads">Uploads</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul></nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="label">FMT · Electronics &amp; Code Studio</span>
+        <h1>We build things that <em>sense, think</em> and move.</h1>
+        <p class="lead">FMT designs robots, smart-home controllers, sensor systems and hardware games with Arduino and ESP32, from the first wire on the breadboard to the finished build.</p>
+        <div class="btns">
+          <a class="btn primary" href="#projects">See our projects →</a>
+          <button class="btn" type="button" id="heroAsk" style="cursor:pointer;background:none;color:inherit">💬 Ask FMT AI</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><b data-count="9">9</b><span>Projects built</span></div>
+          <div class="stat"><b data-count="3">3</b><span>Boards used</span></div>
+          <div class="stat"><b data-count="4">4</b><span>Build areas</span></div>
+        </div>
+      </div>
+      <div class="board" aria-hidden="true">
+        <svg viewBox="0 0 320 220" role="img">
+          <g fill="none" stroke="var(--trace)" stroke-width="2.5" stroke-linecap="round">
+            <path d="M20 40 H90 V90 H130"/><path d="M20 110 H70 V130 H130"/>
+            <path d="M20 180 H100 V150 H130"/><path d="M190 90 H240 V40 H300"/>
+            <path d="M190 130 H300"/><path d="M190 150 H230 V185 H300"/>
+          </g>
+          <g fill="var(--trace)">
+            <circle cx="20" cy="40" r="5"/><circle cx="20" cy="110" r="5"/><circle cx="20" cy="180" r="5"/>
+            <circle cx="300" cy="40" r="5"/><circle cx="300" cy="130" r="5"/><circle cx="300" cy="185" r="5"/>
+          </g>
+          <rect x="130" y="70" width="60" height="100" rx="6" fill="var(--ink)"/>
+          <g fill="var(--muted)">
+            <rect x="124" y="82" width="6" height="4"/><rect x="124" y="100" width="6" height="4"/><rect x="124" y="118" width="6" height="4"/><rect x="124" y="136" width="6" height="4"/><rect x="124" y="154" width="6" height="4"/>
+            <rect x="190" y="82" width="6" height="4"/><rect x="190" y="100" width="6" height="4"/><rect x="190" y="118" width="6" height="4"/><rect x="190" y="136" width="6" height="4"/><rect x="190" y="154" width="6" height="4"/>
+          </g>
+          <text x="160" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--bg)">ESP32</text>
+          <text x="160" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--muted)">FMT-01</text>
+          <circle class="led" cx="160" cy="88" r="5" fill="var(--accent)"/>
+          <g font-family="JetBrains Mono, monospace" font-size="9" fill="var(--muted)">
+            <text x="30" y="32">GPIO 4</text><text x="30" y="102">GPIO 18</text><text x="30" y="172">ADC 34</text>
+            <text x="246" y="32">MOTOR</text><text x="246" y="122">RELAY</text><text x="246" y="177">SENSOR</text>
+          </g>
+        </svg>
+        <div class="caption"><span>3.3V · 240 MHz</span><span>status: building</span></div>
+        <div class="serial" id="serial" aria-hidden="true">
+          <div class="line">FMT-01 booting…</div>
+          <div class="line">Wi-Fi connected · 192.168.4.1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="head">
+        <span class="label">What we build</span>
+        <h2>Four kinds of builds, one workbench</h2>
+        <p>Every FMT project mixes hardware and software. These are the areas we work in most.</p>
+      </div>
+      <div class="services">
+        <div class="svc"><span class="label">Robotics</span><h3>Robots that find their way</h3><p>Motor drivers, color and IR sensing, and ultrasonic obstacle detection for autonomous navigation.</p></div>
+        <div class="svc"><span class="label">Smart home</span><h3>Control from your phone</h3><p>ESP32 web controllers for relays, dimmers and fans, with gas and safety alerts built in.</p></div>
+        <div class="svc"><span class="label">Sensors</span><h3>Measure the real world</h3><p>Water quality, battery level, motion and logging systems that turn readings into useful data.</p></div>
+        <div class="svc"><span class="label">Games</span><h3>Hardware meets the browser</h3><p>Joystick-controlled web games and drawing apps that talk to Arduino over Web Serial.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="head">
+        <span class="label">Projects</span>
+        <h2>Built at FMT</h2>
+        <p>A selection of builds from the FMT workbench. Filter by board.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button class="filter" type="button" data-f="all" aria-pressed="true">All</button>
+        <button class="filter" type="button" data-f="Arduino" aria-pressed="false">Arduino</button>
+        <button class="filter" type="button" data-f="ESP32" aria-pressed="false">ESP32</button>
+        <button class="filter" type="button" data-f="Magicbit" aria-pressed="false">Magicbit</button>
+        <button class="filter" type="button" data-f="Sensors" aria-pressed="false">Sensors</button>
+      </div>
+      <div class="projects" id="projectGrid">
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">Arduino</span><span class="tag">Robotics</span></div>
+          <h3>Smart Path Navigating Robot</h3>
+          <p>An autonomous robot for the RoboInvent grid challenge that reads colored squares and avoids obstacles on its own.</p>
+          <div class="parts">L298N · TCS3200 · IR ×2 · Ultrasonic ×2</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">ESP32</span><span class="tag">Smart home</span></div>
+          <h3>FMT Smart Home</h3>
+          <p>A web and remote controller for 8 relay channels with a light dimmer, fan speed control and gas alerts.</p>
+          <div class="parts">8-ch relay · dimmer · gas sensor</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">Sensors</span><span class="tag">Invention</span></div>
+          <h3>Water Pollution Monitor</h3>
+          <p>A water quality monitor that helps farmers check whether water is safe for their crops.</p>
+          <div class="parts">Water quality sensing · agriculture</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">ESP32</span><span class="tag">Networking</span></div>
+          <h3>Captive Portal Chat Room</h3>
+          <p>An offline Wi-Fi hotspot. Anyone who joins opens a chat page and can talk without the internet.</p>
+          <div class="parts">ESP32 DevKit V1 · Wi-Fi AP</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">Arduino</span><span class="tag">Games</span></div>
+          <h3>Browser Etch A Sketch</h3>
+          <p>Draw on a web page with a real joystick. The Arduino streams the stick position to the browser.</p>
+          <div class="parts">Arduino Uno · joystick · Web Serial</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">Magicbit</span><span class="tag">Games</span></div>
+          <h3>Vault Heist</h3>
+          <p>A puzzle game that runs entirely on the Magicbit Tiny's built-in parts. Crack the vault before time runs out.</p>
+          <div class="parts">Magicbit Tiny · built-in parts only</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">ESP32</span><span class="tag">Sensors</span></div>
+          <h3>Battery Percentage Monitor</h3>
+          <p>Shows the real charge level of a lithium battery using a voltage divider and a TP4056 charger.</p>
+          <div class="parts">TP4056 · 220k divider · ADC</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">ESP32</span><span class="tag">Camera</span></div>
+          <h3>Live Camera Viewer</h3>
+          <p>A live camera feed shown on a small color screen, grown out of an SD-card water level logger.</p>
+          <div class="parts">OV7670 · SPI TFT</div>
+          <span class="more">View details →</span>
+        </article>
+        <article class="proj" tabindex="0" role="button">
+          <div class="top"><span class="tag board-tag">Arduino</span><span class="tag">Motion</span></div>
+          <h3>MPU-6050 Motion Viewer</h3>
+          <p>Live gyro and accelerometer readings plotted in real time, the first step toward motion-controlled builds.</p>
+          <div class="parts">Arduino Uno · MPU-6050</div>
+          <span class="more">View details →</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="uploads">
+    <div class="wrap">
+      <div class="head">
+        <span class="label">Uploads</span>
+        <h2>Fresh from the workbench</h2>
+        <p>Photos, videos, circuit diagrams and files posted by FMT.</p>
+      </div>
+      <div class="owner" id="ownerPanel" hidden>
+        <h3>Post something new <span class="pill">ONLY YOU SEE THIS</span></h3>
+        <div class="row">
+          <div><label for="upTitle">Title</label><input id="upTitle" maxlength="80" placeholder="e.g. Robot first test run"></div>
+          <div><label for="upFile">File (photo, video, PDF, text)</label><input id="upFile" type="file" accept="image/*,video/mp4,video/webm,application/pdf,.txt,.md,.csv,.json"></div>
+        </div>
+        <div><label for="upNote">Description (optional)</label><textarea id="upNote" maxlength="400"></textarea></div>
+        <div class="actions">
+          <button class="btn primary" id="upBtn" type="button">Upload</button>
+          <span id="upMsg" role="status"></span>
+        </div>
+      </div>
+      <div class="uploads" id="uploadList"></div>
+      <div class="empty" id="uploadEmpty" hidden>Nothing posted yet. New uploads from FMT will appear here.</div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap">
+      <div class="head">
+        <span class="label">About FMT</span>
+        <h2>Made by a future maker</h2>
+      </div>
+      <div>
+        <p>FMT stands for <strong>Future Maker Thalib</strong>. It started with an Arduino, a breadboard and a lot of questions, and grew into a studio for building real, working electronics.</p>
+        <p>Every project is built, tested and improved by hand. The goal is simple: make technology that solves real problems, and have fun learning along the way.</p>
+        <div class="stack" aria-label="Tools we use">
+          <span>Arduino Uno</span><span>ESP32</span><span>Magicbit</span><span>C++</span><span>HTML / JS</span><span>Web Serial</span><span>Sensors</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="head">
+        <span class="label">FAQ</span>
+        <h2>Questions people ask</h2>
+      </div>
+      <div class="faq">
+        <details><summary>What boards does FMT use?</summary><p>Mostly Arduino Uno, ESP32 DevKit V1 and Magicbit Tiny. ESP32 is the pick when a project needs Wi-Fi or Bluetooth.</p></details>
+        <details><summary>Can FMT help with my school project?</summary><p>Yes. Send your idea and the parts you already have, and FMT can suggest how to wire it and what code it needs.</p></details>
+        <details><summary>Do you share code and wiring?</summary><p>Many builds come with code and wiring notes. Check the Uploads section for diagrams and files.</p></details>
+        <details><summary>How do I contact FMT?</summary><p>Email FMT.official.cc@gmail.com or use the form below.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div>
+        <span class="label">Contact</span>
+        <h2>Have an idea? Let's build it.</h2>
+        <p>Tell FMT what you want to make, whether it's a robot, a smart device or a school project, and we'll get back to you.</p>
+        <div class="mailbox">
+          <span class="addr" id="mailAddr">FMT.official.cc@gmail.com</span>
+          <button class="copy" id="copyMail" type="button">Copy</button>
+        </div>
+      </div>
+      <form id="contactForm" novalidate>
+        <div><label for="name">Your name</label><input id="name" name="name" required></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+        <div><label for="idea">Your project idea</label><textarea id="idea" name="idea" required></textarea></div>
+        <button class="btn primary" type="submit">Write email</button>
+        <div id="formMsg" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> FMT · Future Maker Thalib</span>
+    <span class="addr">FMT.official.cc@gmail.com</span>
+    <span>Built on the workbench.</span>
+  </div>
+</footer>
+<button class="totop" id="toTop" type="button" aria-label="Back to top" hidden>↑</button>
+<div class="modal" id="projModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="sheet">
+    <button class="close" id="pmClose" type="button" aria-label="Close">✕</button>
+    <div id="pmTags" class="top" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <h2 id="pmTitle"></h2>
+    <div class="by">by Future Maker Thalib</div>
+    <p id="pmDesc"></p>
+    <h4>Parts used</h4>
+    <ul id="pmParts"></ul>
+    <h4>How it works</h4>
+    <ol id="pmHow"></ol>
+    <button class="btn primary ask" id="pmAsk" type="button">💬 Ask FMT AI about this project</button>
+  </div>
+</div>
+
+<button class="chat-launch" id="chatLaunch" type="button"><span class="dot"></span>Ask FMT AI</button>
+<div class="chat" id="chatBox" hidden role="dialog" aria-label="FMT AI chat">
+  <div class="chat-head">
+    <div><b>FMT AI</b><small id="chatMode">Assistant · ask about projects</small></div>
+    <button type="button" id="chatClose" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chips" id="chatChips">
+    <button type="button">What does FMT build?</button>
+    <button type="button">Tell me about the robot</button>
+    <button type="button">How do I contact FMT?</button>
+  </div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" autocomplete="off" placeholder="Ask anything…" aria-label="Your message">
+    <button type="submit">Send</button>
+  </form>
+</div>
+<div class="lightbox" id="lightbox" hidden><div><img id="lbImg" alt=""><p id="lbCap"></p></div></div>
+
+<script type="application/json" id="uploads-data">[]</script>
+<script>
+/* Capture the page's own source first, before anything on the page changes.
+   The owner's uploads are saved by republishing this source with new data. */
+var FMT_SRC = (function(){
+  var h = document.body.innerHTML, s = '<!--FMT:START-->', e = '<!--FMT:END-->';
+  var a = h.indexOf(s), b = h.lastIndexOf(e);
+  return (a >= 0 && b > a) ? h.slice(a, b + e.length) : null;
+})();
+var FMT_RESET = (function(){
+  var st = document.head && document.head.querySelector('style');
+  return st ? st.textContent : ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+})();
+
+(function(){
+  var data = [];
+  try { data = JSON.parse(document.getElementById('uploads-data').textContent) || []; } catch(e) { data = []; }
+  var listEl = document.getElementById('uploadList');
+  var emptyEl = document.getElementById('uploadEmpty');
+  var panel = document.getElementById('ownerPanel');
+  var btn = document.getElementById('upBtn');
+  var msg = document.getElementById('upMsg');
+  var isOwner = false, assets = null, artifact = null;
+
+  function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; }
+  function fmtDate(d){ try { return new Date(d + 'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); } catch(e){ return d; } }
+
+  function render(){
+    listEl.textContent = '';
+    emptyEl.hidden = data.length > 0;
+    data.forEach(function(item){
+      var url = item.file ? item.file : '/_blob/' + item.id;
+      var card = el('article','up');
+      var media = el('div','media');
+      var kind = item.kind || '';
+      function fileBox(){
+        media.textContent = '';
+        var box = el('div','file');
+        var ext = (item.name || '').split('.').pop().toUpperCase().slice(0,5) || 'FILE';
+        box.appendChild(el('b', null, ext));
+        box.appendChild(document.createTextNode(item.name || 'File'));
+        media.appendChild(box);
+      }
+      if (kind.indexOf('image/') === 0) {
+        var img = el('img'); img.src = url; img.alt = item.title || ''; img.loading = 'lazy';
+        img.onerror = fileBox; media.appendChild(img);
+        img.addEventListener('click', function(){
+          document.getElementById('lbImg').src = url;
+          document.getElementById('lbImg').alt = item.title || '';
+          document.getElementById('lbCap').textContent = item.title || '';
+          document.getElementById('lightbox').hidden = false;
+        });
+      } else if (kind.indexOf('video/') === 0) {
+        var v = el('video'); v.src = url; v.controls = true; v.preload = 'metadata'; v.playsInline = true;
+        media.appendChild(v);
+      } else { fileBox(); }
+      card.appendChild(media);
+
+      var body = el('div','body');
+      body.appendChild(el('h3', null, item.title || item.name || 'Untitled'));
+      if (item.note) body.appendChild(el('p', null, item.note));
+      var meta = el('div','meta');
+      meta.appendChild(el('span', null, fmtDate(item.date)));
+      var right = el('span');
+      var open = el('a', null, 'Open ↗'); open.href = url; open.target = '_blank'; open.rel = 'noopener';
+      right.appendChild(open);
+      if (isOwner) {
+        right.appendChild(document.createTextNode('  '));
+        var del = el('button','del','Delete'); del.type = 'button';
+        del.addEventListener('click', function(){
+          if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Tap again to delete'; return; }
+          removeItem(item.id, del);
+        });
+        right.appendChild(del);
+      }
+      meta.appendChild(right);
+      body.appendChild(meta);
+      card.appendChild(body);
+      listEl.appendChild(card);
+    });
+  }
+
+  function buildDoc(){
+    var json = JSON.stringify(data).replace(/</g, '\\u003c');
+    var page = FMT_SRC.replace(/(<script type="application\/json" id="uploads-data">)[\s\S]*?(<\/script>)/, function(_, a, b){ return a + json + b; });
+    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + FMT_RESET + '</style></head><body>' + page + '</body></html>';
+  }
+
+  function explain(e){
+    var c = e && e.code;
+    if (c === 'too_large') return 'That file is too big. Keep it under 20 MB.';
+    if (c === 'unsupported_type') return "That file type can't be uploaded. Use JPG, PNG, GIF, WebP, MP4, WebM, PDF or a text file.";
+    if (c === 'conflict') return 'The site was just updated somewhere else. It is reloading with the newest version.';
+    if (c === 'rate_limited') return 'Too many changes in a row. Wait a minute, then try again.';
+    if (c === 'quota_or_state') return 'Storage is full. Delete an old upload, then try again.';
+    if (c === 'not_writer' || c === 'not_granted') return 'Uploading is turned off in this view. Open the site as its owner to post.';
+    return 'Upload failed. Check your connection and try again.';
+  }
+
+  var TYPES = {txt:'text/plain',md:'text/markdown',csv:'text/csv',json:'application/json',pdf:'application/pdf',mp4:'video/mp4',webm:'video/webm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'};
+
+  btn.addEventListener('click', async function(){
+    var fileIn = document.getElementById('upFile');
+    var titleIn = document.getElementById('upTitle');
+    var noteIn = document.getElementById('upNote');
+    var f = fileIn.files && fileIn.files[0];
+    var title = titleIn.value.trim();
+    if (!f) { msg.textContent = 'Choose a file first.'; return; }
+    if (!title) { msg.textContent = 'Give your upload a title.'; titleIn.focus(); return; }
+    var ext = (f.name.split('.').pop() || '').toLowerCase();
+    var type = TYPES[ext] || f.type;
+    btn.disabled = true; msg.textContent = 'Uploading ' + f.name + '…';
+    try {
+      var r = await assets.upload(f, type ? {type: type} : undefined);
+      data.unshift({ id: r.id, kind: r.contentType, name: f.name, title: title, note: noteIn.value.trim(), date: new Date().toISOString().slice(0,10) });
+      msg.textContent = 'Posting to your website…';
+      await artifact.publish(buildDoc());
+      msg.textContent = 'Posted.';
+    } catch(e) {
+      msg.textContent = explain(e);
+      btn.disabled = false;
+    }
+  });
+
+  async function removeItem(id, button){
+    button.disabled = true; button.textContent = 'Deleting…';
+    try {
+      try { await assets.delete(id); } catch(e) { /* already gone is fine */ }
+      data = data.filter(function(x){ return x.id !== id; });
+      await artifact.publish(buildDoc());
+    } catch(e) {
+      button.disabled = false; button.classList.remove('sure'); button.textContent = 'Delete';
+      msg.textContent = explain(e);
+    }
+  }
+
+  /* Drag a file onto the owner panel to pick it */
+  ['dragover','dragenter'].forEach(function(ev){ panel.addEventListener(ev, function(e){ e.preventDefault(); panel.classList.add('drag'); }); });
+  ['dragleave','drop'].forEach(function(ev){ panel.addEventListener(ev, function(){ panel.classList.remove('drag'); }); });
+  panel.addEventListener('drop', function(e){
+    e.preventDefault();
+    var fi = document.getElementById('upFile');
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      fi.files = e.dataTransfer.files;
+      var t = document.getElementById('upTitle');
+      if (!t.value) t.value = e.dataTransfer.files[0].name.replace(/\.[^.]+$/, '');
+      msg.textContent = 'Ready: ' + e.dataTransfer.files[0].name;
+    }
+  });
+
+  render();
+
+  /* On GitHub Pages (outside Claude), uploads come from uploads.json */
+  if (!window.claude && data.length === 0) {
+    fetch('uploads.json').then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){ if (Array.isArray(list)) { data = list; render(); } })
+      .catch(function(){});
+  }
+
+  (async function(){
+    if (!window.claude || !window.claude.use || !FMT_SRC) return;
+    try {
+      var res = await Promise.all([claude.use('user'), claude.use('assets'), claude.use('artifact')]);
+      var user = res[0]; assets = res[1]; artifact = res[2];
+      var owner = user ? await user.isOwner() : false;
+      if (owner && assets && artifact) { isOwner = true; panel.hidden = false; render(); }
+    } catch(e) { /* visitors simply see the uploads */ }
+  })();
+})();
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+document.getElementById('contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var msg = document.getElementById('formMsg');
+  var f = e.target;
+  if(!f.name.value.trim() || !f.email.value.includes('@') || !f.idea.value.trim()){
+    msg.textContent = 'Please fill in your name, a valid email and your idea.';
+    return;
+  }
+  var subject = 'Project idea from ' + f.name.value.trim();
+  var body = f.idea.value.trim() + '\n\nFrom: ' + f.name.value.trim() + ' (' + f.email.value.trim() + ')';
+  location.href = 'mailto:FMT.official.cc@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  msg.textContent = 'Your email app should open with the message filled in. If it does not, copy the address above and email FMT directly.';
+});
+
+/* Copy email */
+document.getElementById('copyMail').addEventListener('click', function(){
+  var b = this, addr = document.getElementById('mailAddr');
+  function selectIt(){ var r = document.createRange(); r.selectNodeContents(addr); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+  try {
+    navigator.clipboard.writeText(addr.textContent).then(function(){ b.textContent = 'Copied'; }, selectIt);
+  } catch(e) { selectIt(); }
+  setTimeout(function(){ b.textContent = 'Copy'; }, 2000);
+});
+
+/* Theme toggle */
+(function(){
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  try { var saved = localStorage.getItem('fmt-theme'); if (saved) root.setAttribute('data-theme', saved); } catch(e) {}
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('fmt-theme', next); } catch(e) {}
+  });
+})();
+
+/* Project filters */
+(function(){
+  var btns = document.querySelectorAll('.filter');
+  var cards = document.querySelectorAll('#projectGrid .proj');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var f = b.getAttribute('data-f');
+      btns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      cards.forEach(function(c){
+        var tags = Array.prototype.map.call(c.querySelectorAll('.tag'), function(t){ return t.textContent; });
+        c.hidden = !(f === 'all' || tags.indexOf(f) >= 0);
+      });
+    });
+  });
+})();
+
+/* Serial monitor ticker */
+(function(){
+  var box = document.getElementById('serial');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var lines = ['Motor A: 180 PWM · Motor B: 180 PWM','Color sensor: RED square found','Ultrasonic: 23 cm · path clear','Relay 3 ON · fan speed 2','Battery: 87% · 4.02 V','Chat room: 3 users online','Water TDS: 212 ppm · safe for crops','Vault Heist: code cracked!'];
+  var i = 0;
+  setInterval(function(){
+    var d = document.createElement('div'); d.className = 'line'; d.textContent = lines[i++ % lines.length];
+    box.appendChild(d);
+    while (box.children.length > 2) box.removeChild(box.firstElementChild);
+  }, 2200);
+})();
+
+/* Back to top + lightbox */
+(function(){
+  var t = document.getElementById('toTop');
+  addEventListener('scroll', function(){ t.hidden = scrollY < 600; }, {passive:true});
+  t.addEventListener('click', function(){ scrollTo({top:0, behavior:'smooth'}); });
+  var lb = document.getElementById('lightbox');
+  lb.addEventListener('click', function(){ lb.hidden = true; });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.hidden = true; });
+})();
+</script>
+<script>
+/* Project details + FMT AI chatbot */
+(function(){
+  var DETAILS = [
+    {how:['The TCS3200 color sensor reads the color of each grid square.','Two IR sensors keep the robot lined up on the path.','Two ultrasonic sensors measure distance so it stops or turns before hitting obstacles.','The Arduino decides the next move and drives both motors through the L298N driver.']},
+    {how:['The ESP32 creates a web page you open on your phone.','Each button on the page switches one of the 8 relay channels.','A dimmer and fan speed control set how bright or fast things run.','A gas sensor is checked all the time and raises an alert if it detects gas.']},
+    {how:['A sensor is placed in the water sample.','The board reads the sensor and turns the reading into a water quality value.','The value is compared with safe limits for farming.','The farmer sees whether the water is safe to use on crops.']},
+    {how:['The ESP32 turns on its own Wi-Fi hotspot, no internet needed.','When a phone joins, a captive portal opens the chat page automatically.','Messages are sent to the ESP32 and shared with everyone connected.','Anyone nearby can chat completely offline.']},
+    {how:['The joystick gives X and Y readings to the Arduino Uno.','The Arduino sends those readings over USB.','The web page reads them with Web Serial.','The page moves the pen and draws on screen as you move the stick.']},
+    {how:['The game runs only on the Magicbit Tiny’s built-in parts.','The board gives clues to the secret vault code.','The player uses the built-in controls to guess the code.','Crack the code before the timer runs out to win.']},
+    {how:['Two 220k resistors make a voltage divider so the battery voltage is safe for the ESP32 pin.','The ESP32 reads the voltage with its ADC.','The voltage is converted into a percentage, from empty to full.','The TP4056 module charges the battery safely.']},
+    {how:['The OV7670 camera captures images.','The ESP32 reads each frame from the camera.','Frames are sent to the SPI TFT screen.','The screen shows a live view from the camera.']},
+    {how:['The MPU-6050 measures tilt (gyroscope) and movement (accelerometer).','The Arduino reads the sensor over I2C.','Readings are sent to the Serial Plotter.','The plotter draws live graphs as you move the sensor.']}
+  ];
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#projectGrid .proj'));
+  var PROJECTS = cards.map(function(c, i){
+    return {
+      title: c.querySelector('h3').textContent,
+      desc: c.querySelector('p').textContent,
+      tags: Array.prototype.map.call(c.querySelectorAll('.tag'), function(t){ return t.textContent; }),
+      parts: c.querySelector('.parts').textContent.split('·').map(function(x){ return x.trim(); }).filter(Boolean),
+      how: (DETAILS[i] || {how:[]}).how
+    };
+  });
+
+  var modal = document.getElementById('projModal'), current = null, lastFocus = null;
+  function fill(id, items, tag){ var el = document.getElementById(id); el.textContent = ''; items.forEach(function(t){ var n = document.createElement(tag); n.textContent = t; el.appendChild(n); }); }
+  function openProject(i){
+    var p = PROJECTS[i]; current = p; lastFocus = document.activeElement;
+    var tags = document.getElementById('pmTags'); tags.textContent = '';
+    p.tags.forEach(function(t, k){ var s = document.createElement('span'); s.className = 'tag' + (k === 0 ? ' board-tag' : ''); s.textContent = t; tags.appendChild(s); });
+    document.getElementById('pmTitle').textContent = p.title;
+    document.getElementById('pmDesc').textContent = p.desc;
+    fill('pmParts', p.parts, 'li'); fill('pmHow', p.how, 'li');
+    modal.hidden = false; document.getElementById('pmClose').focus();
+  }
+  function closeProject(){ modal.hidden = true; if (lastFocus) lastFocus.focus(); }
+  cards.forEach(function(c, i){
+    c.addEventListener('click', function(){ openProject(i); });
+    c.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(i); } });
+  });
+  document.getElementById('pmClose').addEventListener('click', closeProject);
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeProject(); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (!modal.hidden) closeProject(); else if (!box.hidden) toggleChat(false); } });
+
+  /* ---------- Chatbot ---------- */
+  var box = document.getElementById('chatBox'), log = document.getElementById('chatLog');
+  var input = document.getElementById('chatInput'), form = document.getElementById('chatForm');
+  var history = [], sample = null, busy = false, greeted = false;
+
+  var KNOWLEDGE = 'FMT (Future Maker Thalib) is an electronics and code studio that builds robots, smart-home controllers, sensor systems and hardware games with Arduino Uno, ESP32 DevKit V1 and Magicbit Tiny. Contact email: FMT.official.cc@gmail.com.\nProjects:\n' +
+    PROJECTS.map(function(p){ return '- ' + p.title + ' [' + p.tags.join(', ') + ']: ' + p.desc + ' Parts: ' + p.parts.join(', ') + '. How it works: ' + p.how.join(' '); }).join('\n');
+  var SYSTEM = 'You are FMT AI, the friendly assistant on the website of FMT (Future Maker Thalib). Answer questions about FMT, its projects, and Arduino/ESP32 electronics in general. Keep answers short (under 120 words), simple and clear, in plain text with no markdown. If someone wants to work with FMT or asks something you cannot answer, suggest emailing FMT.official.cc@gmail.com. Never invent prices, dates or facts about FMT that are not below.\n\nFacts about FMT:\n' + KNOWLEDGE;
+
+  function add(text, who){ var m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text; log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
+
+  function localAnswer(q){
+    var s = q.toLowerCase();
+    var best = null, score = 0;
+    PROJECTS.forEach(function(p){
+      var words = (p.title + ' ' + p.tags.join(' ') + ' ' + p.parts.join(' ')).toLowerCase().split(/[^a-z0-9-]+/).filter(function(w){ return w.length > 3; });
+      var sc = words.reduce(function(a, w){ return a + (s.indexOf(w) >= 0 ? 1 : 0); }, 0);
+      if (/robot/.test(s) && /robot/i.test(p.title)) sc += 3;
+      if (/chat|offline|hotspot/.test(s) && /chat/i.test(p.title)) sc += 3;
+      if (/game/.test(s) && p.tags.indexOf('Games') >= 0) sc += 1;
+      if (sc > score) { score = sc; best = p; }
+    });
+    if (/contact|email|mail|reach|hire|order|buy|price|cost/.test(s)) return 'You can reach FMT at FMT.official.cc@gmail.com. Send your idea and the parts you have, and FMT will get back to you.';
+    if (best && score > 0) return best.title + ': ' + best.desc + '\n\nParts: ' + best.parts.join(', ') + '.\n\nHow it works: ' + best.how.join(' ');
+    if (/what|build|make|do|service|project/.test(s)) return 'FMT builds robots, smart-home controllers, sensor systems and hardware games with Arduino, ESP32 and Magicbit. Some projects: ' + PROJECTS.slice(0,5).map(function(p){ return p.title; }).join(', ') + '. Ask me about any of them!';
+    if (/hi|hello|hey/.test(s)) return 'Hi! Ask me about any FMT project, or about Arduino and ESP32.';
+    if (/esp32/.test(s)) return 'The ESP32 is a microcontroller with built-in Wi-Fi and Bluetooth. FMT uses it for the Smart Home controller, the Captive Portal Chat Room, the Battery Monitor and the Live Camera Viewer.';
+    if (/arduino/.test(s)) return 'Arduino Uno is a beginner-friendly microcontroller board. FMT uses it for the Smart Path Robot, the Browser Etch A Sketch and the MPU-6050 Motion Viewer.';
+    return "I'm not sure about that one. Try asking about a project, like the robot or the smart home, or email FMT.official.cc@gmail.com.";
+  }
+
+  async function ask(q){
+    if (busy || !q.trim()) return;
+    busy = true; add(q, 'me'); input.value = '';
+    document.getElementById('chatChips').hidden = true;
+    history.push({role:'user', content:q});
+    var reply = add('Thinking…', 'bot');
+    var answer = null;
+    if (sample) {
+      try {
+        var msgs = history.slice(-10).map(function(m, i, arr){ return {role:m.role, content: (i === 0 ? SYSTEM + '\n\nVisitor: ' : '') + m.content}; });
+        while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+        if (msgs.length && msgs[0].content.indexOf(SYSTEM) !== 0) msgs[0].content = SYSTEM + '\n\nVisitor: ' + msgs[0].content;
+        var r = await sample(msgs, { modelTier:'quick', cache:false, onText:function(ev){ reply.textContent = ev.text; log.scrollTop = log.scrollHeight; } });
+        answer = r.text;
+      } catch(e) {
+        if (e && (e.code === 'not_granted')) sample = null;
+        answer = null;
+      }
+    }
+    if (!answer) answer = localAnswer(q);
+    reply.textContent = answer;
+    history.push({role:'assistant', content:answer});
+    log.scrollTop = log.scrollHeight;
+    busy = false;
+  }
+
+  function toggleChat(open){
+    box.hidden = !open;
+    if (open) {
+      if (!greeted) { add("Hi! I'm FMT AI. Ask me about FMT's projects, Arduino or ESP32.", 'bot'); greeted = true; }
+      input.focus();
+    }
+  }
+  document.getElementById('chatLaunch').addEventListener('click', function(){ toggleChat(box.hidden); });
+  document.getElementById('heroAsk').addEventListener('click', function(){ toggleChat(true); });
+  document.getElementById('chatClose').addEventListener('click', function(){ toggleChat(false); });
+  form.addEventListener('submit', function(e){ e.preventDefault(); ask(input.value); });
+  document.querySelectorAll('#chatChips button').forEach(function(b){ b.addEventListener('click', function(){ ask(b.textContent); }); });
+  document.getElementById('pmAsk').addEventListener('click', function(){ var t = current && current.title; closeProject(); toggleChat(true); if (t) ask('Tell me more about the ' + t); });
+
+  (async function(){
+    if (!window.claude || !window.claude.use) return;
+    try { sample = await claude.use('sample'); } catch(e) { sample = null; }
+    document.getElementById('chatMode').textContent = sample ? 'AI assistant · powered by Claude' : 'Assistant · ask about projects';
+  })();
+})();
+</script>
+<!--FMT:END-->
+
+</body>
+</html>
