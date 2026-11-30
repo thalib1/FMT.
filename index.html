@@ -485,10 +485,11 @@ footer .addr{font-family:var(--mono);user-select:all}
   <div class="chips" id="chatChips">
     <button type="button">What does FMT build?</button>
     <button type="button">Tell me about the robot</button>
-    <button type="button">How do I contact FMT?</button>
+    <button type="button">How does an ESP32 work?</button>
+    <button type="button">Explain Ohm's law simply</button>
   </div>
   <form class="chat-form" id="chatForm">
-    <input id="chatInput" autocomplete="off" placeholder="Ask anything…" aria-label="Your message">
+    <input id="chatInput" autocomplete="off" placeholder="Ask me anything…" aria-label="Your message">
     <button type="submit">Send</button>
   </form>
 </div>
@@ -792,7 +793,7 @@ document.getElementById('copyMail').addEventListener('click', function(){
 
   var KNOWLEDGE = 'FMT (Future Maker Thalib) is an electronics and code studio that builds robots, smart-home controllers, sensor systems and hardware games with Arduino Uno, ESP32 DevKit V1 and Magicbit Tiny. Contact email: FMT.official.cc@gmail.com.\nProjects:\n' +
     PROJECTS.map(function(p){ return '- ' + p.title + ' [' + p.tags.join(', ') + ']: ' + p.desc + ' Parts: ' + p.parts.join(', ') + '. How it works: ' + p.how.join(' '); }).join('\n');
-  var SYSTEM = 'You are FMT AI, the friendly assistant on the website of FMT (Future Maker Thalib). Answer questions about FMT, its projects, and Arduino/ESP32 electronics in general. Keep answers short (under 120 words), simple and clear, in plain text with no markdown. If someone wants to work with FMT or asks something you cannot answer, suggest emailing FMT.official.cc@gmail.com. Never invent prices, dates or facts about FMT that are not below.\n\nFacts about FMT:\n' + KNOWLEDGE;
+  var SYSTEM = 'You are FMT AI, a friendly, helpful AI assistant on the website of FMT (Future Maker Thalib). Answer ANY question the visitor asks: science, maths, coding, electronics, homework help, general knowledge, ideas, writing and more. Give clear, accurate answers in plain text with no markdown symbols. Keep answers fairly short unless the visitor asks for detail; for code, show the code. When a question is about FMT or its projects, use the facts below, and never invent prices, dates or facts about FMT. If someone wants to work with FMT, suggest emailing FMT.official.cc@gmail.com.\n\nFacts about FMT:\n' + KNOWLEDGE;
 
   function add(text, who){ var m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text; log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
 
@@ -813,7 +814,7 @@ document.getElementById('copyMail').addEventListener('click', function(){
     if (/hi|hello|hey/.test(s)) return 'Hi! Ask me about any FMT project, or about Arduino and ESP32.';
     if (/esp32/.test(s)) return 'The ESP32 is a microcontroller with built-in Wi-Fi and Bluetooth. FMT uses it for the Smart Home controller, the Captive Portal Chat Room, the Battery Monitor and the Live Camera Viewer.';
     if (/arduino/.test(s)) return 'Arduino Uno is a beginner-friendly microcontroller board. FMT uses it for the Smart Path Robot, the Browser Etch A Sketch and the MPU-6050 Motion Viewer.';
-    return "I'm not sure about that one. Try asking about a project, like the robot or the smart home, or email FMT.official.cc@gmail.com.";
+    return "The AI brain isn't connected right now, so I can only answer questions about FMT's projects. Try again in a moment, or email FMT.official.cc@gmail.com.";
   }
 
   async function ask(q){
@@ -835,6 +836,13 @@ document.getElementById('copyMail').addEventListener('click', function(){
         answer = null;
       }
     }
+    if (!answer && window.puter && puter.ai) {
+      try {
+        var pm = [{role:'system', content:SYSTEM}].concat(history.slice(-10));
+        var pr = await puter.ai.chat(pm);
+        answer = typeof pr === 'string' ? pr : (pr && pr.message && (typeof pr.message.content === 'string' ? pr.message.content : (pr.message.content || []).map(function(c){ return c.text || ''; }).join(''))) || String(pr || '');
+      } catch(e) { answer = null; }
+    }
     if (!answer) answer = localAnswer(q);
     reply.textContent = answer;
     history.push({role:'assistant', content:answer});
@@ -845,7 +853,7 @@ document.getElementById('copyMail').addEventListener('click', function(){
   function toggleChat(open){
     box.hidden = !open;
     if (open) {
-      if (!greeted) { add("Hi! I'm FMT AI. Ask me about FMT's projects, Arduino or ESP32.", 'bot'); greeted = true; }
+      if (!greeted) { add("Hi! I'm FMT AI. Ask me anything: electronics, coding, science, homework or FMT's projects.", 'bot'); greeted = true; }
       input.focus();
     }
   }
@@ -856,10 +864,18 @@ document.getElementById('copyMail').addEventListener('click', function(){
   document.querySelectorAll('#chatChips button').forEach(function(b){ b.addEventListener('click', function(){ ask(b.textContent); }); });
   document.getElementById('pmAsk').addEventListener('click', function(){ var t = current && current.title; closeProject(); toggleChat(true); if (t) ask('Tell me more about the ' + t); });
 
+  /* Outside Claude (e.g. GitHub Pages): free AI through Puter.js */
+  function loadPuter(){
+    if (window.puter || document.getElementById('puterJs')) return;
+    var sc = document.createElement('script'); sc.id = 'puterJs'; sc.src = 'https://js.puter.com/v2/';
+    sc.onload = function(){ document.getElementById('chatMode').textContent = 'AI assistant · ask me anything'; };
+    document.head.appendChild(sc);
+  }
   (async function(){
-    if (!window.claude || !window.claude.use) return;
+    if (!window.claude || !window.claude.use) { loadPuter(); return; }
     try { sample = await claude.use('sample'); } catch(e) { sample = null; }
-    document.getElementById('chatMode').textContent = sample ? 'AI assistant · powered by Claude' : 'Assistant · ask about projects';
+    if (!sample) loadPuter();
+    document.getElementById('chatMode').textContent = sample ? 'AI assistant · ask me anything' : 'Assistant · ask about projects';
   })();
 })();
 </script>
